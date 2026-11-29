@@ -51,6 +51,7 @@ type DatasetPreviewResponse = {
 };
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MANAGEMENT_MESSAGE_DURATION_MS = 4000;
 
 function formatBytes(bytes: number): string {
   if (bytes === 0) return "0 Bytes";
@@ -135,6 +136,28 @@ export default function Dashboard() {
   const [editingDataset, setEditingDataset] = useState<Dataset | null>(null);
   const [editDatasetName, setEditDatasetName] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Dataset | null>(null);
+
+  // Automatically dismiss successful dataset management messages.
+
+  useEffect(() => {
+
+    if (!managementMessage) return;
+
+
+    const timeoutId = window.setTimeout(() => {
+
+      setManagementMessage("");
+
+    }, MANAGEMENT_MESSAGE_DURATION_MS);
+
+
+    return () => {
+
+      window.clearTimeout(timeoutId);
+
+    };
+
+  }, [managementMessage]);
 
   const loadDatasets = useCallback(async () => {
     setLoading(true);
