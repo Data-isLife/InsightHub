@@ -59,7 +59,7 @@ function getFileType(fileName: string): DatasetFileType {
   );
 }
 
-function validateFileBasics(file: File): DatasetFileType {
+export function validateFileBasics(file: File): DatasetFileType {
   if (!file || typeof file.size !== "number") {
     throw new DatasetFileError(
       "EMPTY_FILE",
@@ -85,7 +85,7 @@ function validateFileBasics(file: File): DatasetFileType {
   return getFileType(file.name);
 }
 
-async function validateXlsxSignature(file: File): Promise<void> {
+export async function validateXlsxSignature(file: File): Promise<void> {
   const header = new Uint8Array(
     await file.slice(0, 4).arrayBuffer(),
   );
@@ -105,7 +105,7 @@ async function validateXlsxSignature(file: File): Promise<void> {
   }
 }
 
-function makeUniqueHeaders(values: unknown[]): string[] {
+export function makeUniqueHeaders(values: unknown[]): string[] {
   const used = new Map<string, number>();
 
   return values.map((value, index) => {
@@ -123,7 +123,7 @@ function makeUniqueHeaders(values: unknown[]): string[] {
   });
 }
 
-function isEmptyRecord(values: unknown[]): boolean {
+export function isEmptyRecord(values: unknown[]): boolean {
   return values.every(
     (value) =>
       value === null ||
@@ -132,7 +132,7 @@ function isEmptyRecord(values: unknown[]): boolean {
   );
 }
 
-function toCellValue(value: unknown): DatasetCellValue {
+export function toCellValue(value: unknown): DatasetCellValue {
   if (value === null || value === undefined || value === "") {
     return null;
   }
@@ -203,7 +203,7 @@ function createPreviewRow(
   );
 }
 
-function createNodeStream(file: File): Readable {
+export function createNodeStream(file: File): Readable {
   return Readable.from(
     file.stream() as unknown as AsyncIterable<Uint8Array>,
   );
@@ -305,7 +305,7 @@ async function processCsv(
   };
 }
 
-function getExcelRowValues(row: ExcelJS.Row): unknown[] {
+export function getExcelRowValues(row: ExcelJS.Row): unknown[] {
   return Array.from(
     { length: row.cellCount },
     (_, index) => row.getCell(index + 1).value,
