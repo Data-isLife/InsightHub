@@ -161,4 +161,50 @@ describe("profileRows", () => {
       ),
     ).toThrow("Invalid profiling option: maxUniqueValues.");
   });
+
+  it("calculates a finite median for repeated maximum finite values", () => {
+    const result = profileRows(
+      ["Value"],
+      [[Number.MAX_VALUE], [Number.MAX_VALUE]],
+    );
+
+    const numeric = result.columns[0].numeric!;
+
+    expect(numeric.mean).toBe(Number.MAX_VALUE);
+    expect(numeric.median).toBe(Number.MAX_VALUE);
+    expect(numeric.populationStandardDeviation).toBe(0);
+    expect(Number.isFinite(numeric.mean)).toBe(true);
+    expect(Number.isFinite(numeric.median)).toBe(true);
+    expect(Number.isFinite(numeric.populationStandardDeviation)).toBe(true);
+  });
+
+  it("calculates finite statistics for opposite maximum finite values", () => {
+    const result = profileRows(
+      ["Value"],
+      [[Number.MAX_VALUE], [-Number.MAX_VALUE]],
+    );
+
+    const numeric = result.columns[0].numeric!;
+
+    expect(numeric.mean).toBe(0);
+    expect(numeric.median).toBe(0);
+    expect(numeric.populationStandardDeviation).toBe(Number.MAX_VALUE);
+    expect(Number.isFinite(numeric.mean)).toBe(true);
+    expect(Number.isFinite(numeric.median)).toBe(true);
+    expect(Number.isFinite(numeric.populationStandardDeviation)).toBe(true);
+  });
+
+  it("preserves the mean across values with very different magnitudes", () => {
+    const result = profileRows(
+      ["Value"],
+      [[Number.MAX_VALUE], [1], [-Number.MAX_VALUE]],
+    );
+
+    const numeric = result.columns[0].numeric!;
+
+    expect(numeric.mean).toBeCloseTo(1 / 3, 12);
+    expect(Number.isFinite(numeric.mean)).toBe(true);
+    expect(Number.isFinite(numeric.median)).toBe(true);
+    expect(Number.isFinite(numeric.populationStandardDeviation)).toBe(true);
+  });
 });

@@ -57,7 +57,10 @@ type ValueKind = "number" | "text" | "boolean" | "date";
 type NumericAccumulator = {
   count: number;
   mean: number;
+  sum: number;
+  sumCompensation: number;
   m2: number;
+  scale: number;
   min: number;
   max: number;
   samples: number[];
@@ -193,7 +196,10 @@ function makeAccumulator(): ColumnAccumulator {
     numeric: {
       count: 0,
       mean: 0,
+      sum: 0,
+      sumCompensation: 0,
       m2: 0,
+      scale: 0,
       min: Infinity,
       max: -Infinity,
       samples: [],
@@ -208,13 +214,44 @@ function addNumeric(
   value: number,
   sampleLimit: number,
 ): void {
+  const nextScale = Math.max(accumulator.scale, Math.abs(value));
+
+  if (nextScale > accumulator.scale) {
+    const ratio =
+      accumulator.scale === 0 ? 0 : accumulator.scale / nextScale;
+
+    accumulator.mean *= ratio;
+    accumulator.sum *= ratio;
+    accumulator.sumCompensation *= ratio;
+    accumulator.m2 *= ratio * ratio;
+    accumulator.scale = nextScale;
+  }
+
+  const scaledValue =
+    accumulator.scale === 0 ? 0 : value / accumulator.scale;
+
   accumulator.count++;
 
-  const delta = value - accumulator.mean;
+  const delta = scaledValue - accumulator.mean;
   accumulator.mean += delta / accumulator.count;
-  const deltaAfterMean = value - accumulator.mean;
+  const deltaAfterMean = scaledValue - accumulator.mean;
 
   accumulator.m2 += delta * deltaAfterMean;
+
+  // Neumaier compensated summation preserves small contributions
+  // when large positive and negative values cancel.
+  const nextSum = accumulator.sum + scaledValue;
+
+  if (Math.abs(accumulator.sum) >= Math.abs(scaledValue)) {
+    accumulator.sumCompensation +=
+      accumulator.sum - nextSum + scaledValue;
+  } else {
+    accumulator.sumCompensation +=
+      scaledValue - nextSum + accumulator.sum;
+  }
+
+  accumulator.sum = nextSum;
+
   accumulator.min = Math.min(accumulator.min, value);
   accumulator.max = Math.max(accumulator.max, value);
 
@@ -278,10 +315,49 @@ function median(values: number[]): number {
   const middle = Math.floor(sorted.length / 2);
 
   if (sorted.length % 2 === 0) {
-    return (sorted[middle - 1] + sorted[middle]) / 2;
+    const lower = sorted[middle - 1];
+    const upper = sorted[middle];
+
+    return Math.sign(lower) === Math.sign(upper)
+      ? lower + (upper - lower) / 2
+      : (lower + upper) / 2;
   }
 
   return sorted[middle];
+}
+
+function createNumericProfile(
+  accumulator: NumericAccumulator,
+): NumericProfile {
+  const mean =
+    ((accumulator.sum + accumulator.sumCompensation) / accumulator.count) *
+    accumulator.scale;
+  const medianValue = median(accumulator.samples);
+  const populationStandardDeviation =
+    Math.sqrt(accumulator.m2 / accumulator.count) * accumulator.scale;
+
+  if (
+    !Number.isFinite(mean) ||
+    !Number.isFinite(medianValue) ||
+    !Number.isFinite(populationStandardDeviation)
+  ) {
+    throw new Error(
+      "Numeric statistics exceed the supported finite number range.",
+    );
+  }
+
+  return {
+    count: accumulator.count,
+    mean,
+    median: medianValue,
+    medianMethod:
+      accumulator.count <= accumulator.samples.length
+        ? "exact"
+        : "approximate",
+    populationStandardDeviation,
+    min: accumulator.min,
+    max: accumulator.max,
+  };
 }
 
 function resolveDataType(kinds: Set<ValueKind>): ProfileDataType {
@@ -406,20 +482,7 @@ export function createDatasetProfiler(
 
       const numericProfile: NumericProfile | null =
         isNumeric && numeric.count > 0
-          ? {
-              count: numeric.count,
-              mean: numeric.mean,
-              median: median(numeric.samples),
-              medianMethod:
-                numeric.count <= numeric.samples.length
-                  ? "exact"
-                  : "approximate",
-              populationStandardDeviation: Math.sqrt(
-                numeric.m2 / numeric.count,
-              ),
-              min: numeric.min,
-              max: numeric.max,
-            }
+          ? createNumericProfile(numeric)
           : null;
 
       const topValues = [...accumulator.frequencies.values()]
