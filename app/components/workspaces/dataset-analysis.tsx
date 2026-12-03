@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import DatasetProfiling from "@/app/components/workspaces/dataset-profiling";
+import DatasetExplorer from "@/app/components/workspaces/dataset-explorer";
 
 type Dataset = {
   id: string;
@@ -63,7 +64,7 @@ function isWorkspaceTab(value: string | null): value is WorkspaceTab {
 }
 
 function formatNumber(value: number | null): string {
-  return value === null ? "—" : value.toLocaleString();
+  return value === null ? "â€”" : value.toLocaleString();
 }
 
 function formatBytes(bytes: number): string {
@@ -301,20 +302,7 @@ export default function DatasetAnalysis({
           </div>
         )}
 
-        {activeTab === "explorer" && (
-          <div className="ih-analysis-placeholder">
-            <span className="ih-eyebrow">INTERACTIVE DATA EXPLORATION</span>
-            <h2>Explore your data</h2>
-            <p>
-              Browse dataset records, inspect individual values, and
-              interact with your data through filtering, sorting, and
-              pagination.
-            </p>
-            <span className="ih-analysis-placeholder-status">
-              Data Explorer is under development
-            </span>
-          </div>
-        )}
+        {activeTab === "explorer" && <DatasetExplorer datasetId={datasetId} />}
 
         {activeTab === "profiling" && (
           <DatasetProfiling datasetId={datasetId} />

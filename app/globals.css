@@ -2953,3 +2953,459 @@ body,
     padding: 1.5rem;
   }
 }
+
+/* =========================================================
+   DATA EXPLORER
+========================================================= */
+
+.ih-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.ih-explorer-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.ih-explorer-heading h2 {
+  margin: 0.45rem 0;
+  color: var(--foreground);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.ih-explorer-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.ih-explorer-record-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.ih-explorer-record-badge strong {
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.ih-explorer-record-badge span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.ih-explorer-toolbar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.5fr) minmax(150px, 1fr) minmax(150px, 1fr) auto;
+  align-items: end;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.ih-explorer-search,
+.ih-explorer-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.ih-explorer-search label,
+.ih-explorer-filter label,
+.ih-explorer-page-size {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.ih-explorer-search-field {
+  position: relative;
+}
+
+.ih-explorer-search-field > span {
+  position: absolute;
+  top: 50%;
+  left: 0.8rem;
+  color: var(--muted);
+  font-size: 1.2rem;
+  transform: translateY(-52%);
+  pointer-events: none;
+}
+
+.ih-explorer-toolbar input,
+.ih-explorer-toolbar select,
+.ih-explorer-page-size select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--surface-secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.82rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ih-explorer-search-field input {
+  padding-left: 2.35rem;
+}
+
+.ih-explorer-toolbar input:focus,
+.ih-explorer-toolbar select:focus,
+.ih-explorer-page-size select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.ih-explorer-toolbar input:disabled,
+.ih-explorer-toolbar select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ih-explorer-clear-button,
+.ih-explorer-state button,
+.ih-explorer-empty button,
+.ih-explorer-pagination button {
+  min-height: 38px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.ih-explorer-clear-button:hover,
+.ih-explorer-state button:hover,
+.ih-explorer-empty button:hover,
+.ih-explorer-pagination button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.ih-explorer-clear-button:disabled,
+.ih-explorer-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ih-explorer-worksheet {
+  margin: -0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.ih-explorer-worksheet strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.ih-explorer-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 220px;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.ih-explorer-state strong,
+.ih-explorer-empty strong {
+  color: var(--foreground);
+  font-size: 0.95rem;
+}
+
+.ih-explorer-state p,
+.ih-explorer-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.ih-explorer-error {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.ih-explorer-error strong {
+  color: var(--danger);
+}
+
+.ih-explorer-table-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.ih-explorer-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ih-explorer-table-heading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ih-explorer-table-heading p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.ih-explorer-page-size {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.ih-explorer-page-size select {
+  width: auto;
+  min-width: 72px;
+  height: 34px;
+}
+
+.ih-explorer-table-scroll {
+  width: 100%;
+  overflow: auto;
+  max-height: 620px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.ih-explorer-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--foreground);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.ih-explorer-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-secondary);
+  text-align: left;
+}
+
+.ih-explorer-sort-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ih-explorer-sort-button:hover {
+  background: var(--primary-soft);
+}
+
+.ih-explorer-sort-indicator {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.ih-explorer-sort-indicator.is-active {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.ih-explorer-table td {
+  max-width: 320px;
+  overflow: hidden;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.ih-explorer-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ih-explorer-table tbody tr:hover td {
+  background: var(--surface-secondary);
+}
+
+.ih-explorer-row-number {
+  width: 64px;
+  min-width: 64px;
+  color: var(--muted);
+  background: var(--surface-secondary);
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.ih-explorer-table th.ih-explorer-row-number {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+.ih-explorer-table td.ih-explorer-row-number {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.ih-explorer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 220px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.ih-explorer-empty > span {
+  color: var(--muted);
+  font-size: 2rem;
+}
+
+.ih-explorer-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.15rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.ih-explorer-pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ih-explorer-pagination-actions > span {
+  min-width: 90px;
+  color: var(--foreground);
+  font-size: 0.76rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ih-explorer-pagination button {
+  min-height: 34px;
+  padding: 0.4rem 0.7rem;
+}
+
+.ih-explorer-footnote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.ih-explorer button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .ih-explorer-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ih-explorer-clear-button {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .ih-explorer-heading {
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .ih-explorer-record-badge {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .ih-explorer-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.85rem;
+  }
+
+  .ih-explorer-clear-button {
+    width: 100%;
+  }
+
+  .ih-explorer-table-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ih-explorer-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ih-explorer-pagination-actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
