@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 
 import DatasetProfiling from "@/app/components/workspaces/dataset-profiling";
 import DatasetExplorer from "@/app/components/workspaces/dataset-explorer";
+import DatasetQuality from "@/app/components/workspaces/dataset-quality";
 
 type Dataset = {
   id: string;
@@ -64,7 +65,7 @@ function isWorkspaceTab(value: string | null): value is WorkspaceTab {
 }
 
 function formatNumber(value: number | null): string {
-  return value === null ? "â€”" : value.toLocaleString();
+  return value === null ? "Ã¢â‚¬â€" : value.toLocaleString();
 }
 
 function formatBytes(bytes: number): string {
@@ -309,17 +310,7 @@ export default function DatasetAnalysis({
         )}
 
         {activeTab === "quality" && (
-          <div className="ih-analysis-placeholder">
-            <span className="ih-eyebrow">DATA QUALITY INTELLIGENCE</span>
-            <h2>Assess dataset quality</h2>
-            <p>
-              Identify missing values, duplicate records, unusual values,
-              and potential data-quality issues.
-            </p>
-            <span className="ih-analysis-placeholder-status">
-              Data Quality assessment is under development
-            </span>
-          </div>
+          <DatasetQuality datasetId={datasetId} />
         )}
       </section>
     </main>
