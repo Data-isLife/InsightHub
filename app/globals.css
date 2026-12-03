@@ -2736,3 +2736,220 @@ body,
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
+/* Dataset analysis workspace */
+.ih-analysis-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ih-analysis-workspace-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+}
+
+.ih-analysis-workspace-header h1 {
+  margin: 0.35rem 0;
+  overflow-wrap: anywhere;
+}
+
+.ih-analysis-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.ih-analysis-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.1rem;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.ih-analysis-tab:hover {
+  color: var(--foreground);
+}
+
+.ih-analysis-tab.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.ih-analysis-tab:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: 0.35rem 0.35rem 0 0;
+}
+
+.ih-analysis-tab-panel {
+  min-width: 0;
+  width: 100%;
+  padding-top: 0.5rem;
+}
+
+.ih-analysis-tab-content {
+  width: 100%;
+}
+
+.ih-analysis-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ih-analysis-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ih-analysis-overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.ih-analysis-overview-card > span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.ih-analysis-overview-card > strong {
+  color: var(--foreground);
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ih-analysis-overview-card > small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.ih-analysis-overview-details {
+  padding: 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.ih-analysis-overview-details h3 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+.ih-analysis-overview-details dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.ih-analysis-overview-details dl > div {
+  min-width: 0;
+}
+
+.ih-analysis-overview-details dt {
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ih-analysis-overview-details dd {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ih-analysis-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  max-width: 680px;
+  margin: 1.5rem auto;
+  padding: 2.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+}
+
+.ih-analysis-placeholder h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.5rem;
+}
+
+.ih-analysis-placeholder > p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.ih-analysis-placeholder-status {
+  display: inline-flex;
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  color: var(--muted);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .ih-analysis-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ih-analysis-workspace {
+    gap: 1rem;
+  }
+
+  .ih-analysis-workspace-header {
+    padding: 1rem 0;
+  }
+
+  .ih-analysis-tab {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  .ih-analysis-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ih-analysis-overview-details dl {
+    grid-template-columns: 1fr;
+  }
+
+  .ih-analysis-placeholder {
+    margin: 0.75rem 0;
+    padding: 1.5rem;
+  }
+}

@@ -1,60 +1,30 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
-type ProfileDataType =
-  | "number"
-  | "text"
-  | "boolean"
-  | "date"
-  | "mixed"
-  | "unknown";
+import DatasetProfiling from "@/app/components/workspaces/dataset-profiling";
 
-type CategoryFrequency = {
-  value: string | number | boolean;
-  count: number;
-  error: number;
-};
-
-type NumericProfile = {
-  count: number;
-  mean: number;
-  median: number;
-  medianMethod: "exact" | "approximate";
-  populationStandardDeviation: number;
-  min: number;
-  max: number;
-};
-
-type ColumnProfile = {
+type Dataset = {
+  id: string;
   name: string;
-  dataType: ProfileDataType;
-  totalCount: number;
-  nonMissingCount: number;
-  missingCount: number;
-  missingPercentage: number;
-  uniqueCount: number;
-  uniqueCountMethod: "exact" | "approximate";
-  numeric: NumericProfile | null;
-  topValues: CategoryFrequency[];
-  frequenciesMethod: "exact" | "approximate";
+  description: string | null;
+  file_name: string;
+  file_type: "CSV" | "XLSX";
+  file_size: number;
+  row_count: number | null;
+  column_count: number | null;
+  created_at: string;
+  is_owner: boolean;
 };
 
-type DatasetProfileResponse = {
-  success: boolean;
-  profile?: {
-    datasetId: string;
-    name: string;
-    fileName: string;
-    fileType: "CSV" | "XLSX";
-    rowCount: number;
-    columnCount: number;
-    columns: ColumnProfile[];
-    worksheetName?: string;
-  };
+type DatasetListResponse = {
+  success?: boolean;
+  datasets?: Dataset[];
+  message?: string;
   error?: {
-    code?: string;
     message?: string;
   };
 };
@@ -63,70 +33,122 @@ type DatasetAnalysisProps = {
   datasetId: string;
 };
 
-function formatNumber(value: number): string {
-  return value.toLocaleString(undefined, {
-    maximumFractionDigits: 4,
+type WorkspaceTab = "overview" | "explorer" | "profiling" | "quality";
+
+const tabs: { id: WorkspaceTab; label: string; description: string }[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    description: "Dataset information and summary",
+  },
+  {
+    id: "explorer",
+    label: "Data Explorer",
+    description: "Browse and interact with dataset records",
+  },
+  {
+    id: "profiling",
+    label: "Profiling",
+    description: "Statistical and structural analysis",
+  },
+  {
+    id: "quality",
+    label: "Data Quality",
+    description: "Completeness and quality assessment",
+  },
+];
+
+function isWorkspaceTab(value: string | null): value is WorkspaceTab {
+  return tabs.some((tab) => tab.id === value);
+}
+
+function formatNumber(value: number | null): string {
+  return value === null ? "—" : value.toLocaleString();
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+
+  const units = ["KB", "MB", "GB"];
+  let size = bytes / 1024;
+  let unitIndex = 0;
+
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+
+  return `${size.toFixed(2)} ${units[unitIndex]}`;
+}
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Unknown";
+
+  return date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   });
-}
-
-function formatPercentage(value: number): string {
-  return `${value.toFixed(2)}%`;
-}
-
-function formatDataType(value: ProfileDataType): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function formatMethod(value: "exact" | "approximate"): string {
-  return value === "exact" ? "Exact" : "Approximate";
-}
-
-function formatValue(value: string | number | boolean): string {
-  return String(value);
 }
 
 export default function DatasetAnalysis({
   datasetId,
 }: DatasetAnalysisProps) {
-  const [profile, setProfile] =
-    useState<NonNullable<DatasetProfileResponse["profile"]> | null>(null);
+  const searchParams = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const activeTab: WorkspaceTab = isWorkspaceTab(requestedTab)
+    ? requestedTab
+    : "overview";
+
+  const [dataset, setDataset] = useState<Dataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadProfile() {
+    async function loadDataset() {
       try {
         setLoading(true);
         setError("");
-        setProfile(null);
+        setDataset(null);
 
-        const response = await fetch(
-          `/api/datasets/${encodeURIComponent(datasetId)}/profile`,
-          {
-            method: "GET",
-            cache: "no-store",
-            signal: controller.signal,
-          }
-        );
+        const response = await fetch("/api/datasets", {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal,
+        });
 
-        const result = (await response.json()) as DatasetProfileResponse;
+        const result = (await response.json()) as DatasetListResponse;
 
-        if (!response.ok || !result.success || !result.profile) {
+        if (!response.ok) {
           throw new Error(
-            result.error?.message ?? "Unable to generate the dataset profile."
+            result.message ??
+              result.error?.message ??
+              "Unable to load dataset information."
           );
         }
 
-        setProfile(result.profile);
+        const matchingDataset = result.datasets?.find(
+          (item) => item.id === datasetId
+        );
+
+        if (!matchingDataset) {
+          throw new Error(
+            "This dataset could not be found or you do not have permission to access it."
+          );
+        }
+
+        setDataset(matchingDataset);
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
 
         setError(
           err instanceof Error
             ? err.message
-            : "An unexpected error occurred while profiling this dataset."
+            : "An unexpected error occurred while loading this dataset."
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -135,268 +157,183 @@ export default function DatasetAnalysis({
       }
     }
 
-    void loadProfile();
+    void loadDataset();
 
     return () => controller.abort();
   }, [datasetId]);
 
   if (loading) {
     return (
-      <div className="ih-content ih-analysis-content">
-        <Link className="ih-analysis-back-link" href="/analysis">
-          {"\u2190"} All datasets
-        </Link>
-        <div className="ih-analysis-state ih-analysis-profile-state" role="status">
+      <main className="ih-content ih-analysis-content">
+        <div className="ih-analysis-state" role="status">
           <span className="ih-analysis-loader" aria-hidden="true" />
-          <strong>Generating dataset profile</strong>
-          <p>
-            Reading the dataset and calculating column-level statistics.
-            Large datasets may take a little longer.
-          </p>
+          <strong>Loading analysis workspace</strong>
+          <p>Retrieving your dataset information.</p>
         </div>
-      </div>
+      </main>
     );
   }
 
-  if (error || !profile) {
+  if (error || !dataset) {
     return (
-      <div className="ih-content ih-analysis-content">
+      <main className="ih-content ih-analysis-content">
         <Link className="ih-analysis-back-link" href="/analysis">
           {"\u2190"} All datasets
         </Link>
+
         <div className="ih-analysis-state ih-analysis-error" role="alert">
-          <strong>Could not profile this dataset</strong>
-          <p>{error || "The profile response was incomplete."}</p>
-          <div className="ih-analysis-error-actions">
-            <button
-              type="button"
-              className="ih-secondary-button"
-              onClick={() => window.location.reload()}
-            >
-              Try again
-            </button>
-            <Link className="ih-primary-button" href="/analysis">
-              Choose another dataset
-            </Link>
-          </div>
+          <strong>Unable to open analysis workspace</strong>
+          <p>{error || "Dataset information is unavailable."}</p>
+          <Link className="ih-primary-button" href="/analysis">
+            Return to datasets
+          </Link>
         </div>
-      </div>
+      </main>
     );
   }
-
-  const columnsWithMissing = profile.columns.filter(
-    (column) => column.missingCount > 0
-  ).length;
-
-  const numericColumns = profile.columns.filter(
-    (column) => column.numeric !== null
-  ).length;
-
-  const approximateColumns = profile.columns.filter(
-    (column) =>
-      column.uniqueCountMethod === "approximate" ||
-      column.frequenciesMethod === "approximate" ||
-      column.numeric?.medianMethod === "approximate"
-  ).length;
 
   return (
-    <div className="ih-content ih-analysis-content">
-      <div className="ih-analysis-profile-toolbar">
-        <Link className="ih-analysis-back-link" href="/analysis">
-          {"\u2190"} All datasets
-        </Link>
-        <span className="ih-analysis-profile-badge">DATASET PROFILING</span>
-      </div>
+    <main className="ih-content ih-analysis-content ih-analysis-workspace">
+      <Link className="ih-analysis-back-link" href="/analysis">
+        {"\u2190"} All datasets
+      </Link>
 
-      <section className="ih-welcome ih-analysis-welcome">
+      <header className="ih-analysis-workspace-header">
         <div>
-          <p className="ih-eyebrow">DATA ANALYSIS / PROFILING</p>
-          <h1>{profile.name}</h1>
+          <p className="ih-eyebrow">DATA ANALYSIS WORKSPACE</p>
+          <h1>{dataset.name}</h1>
           <p className="ih-welcome-description">
-            Structural and statistical overview of {profile.fileName}.
+            {dataset.description || dataset.file_name}
           </p>
-          {profile.worksheetName && (
-            <p className="ih-analysis-worksheet">
-              Worksheet: <strong>{profile.worksheetName}</strong>
-            </p>
-          )}
-        </div>
-        <span className="ih-analysis-format-badge">{profile.fileType}</span>
-      </section>
-
-      <section className="ih-analysis-metric-grid" aria-label="Dataset summary">
-        <article className="ih-analysis-metric">
-          <span>Total rows</span>
-          <strong>{formatNumber(profile.rowCount)}</strong>
-          <small>Records processed</small>
-        </article>
-        <article className="ih-analysis-metric">
-          <span>Total columns</span>
-          <strong>{formatNumber(profile.columnCount)}</strong>
-          <small>Variables identified</small>
-        </article>
-        <article className="ih-analysis-metric">
-          <span>Numeric columns</span>
-          <strong>{formatNumber(numericColumns)}</strong>
-          <small>Columns with numeric statistics</small>
-        </article>
-        <article className="ih-analysis-metric">
-          <span>Columns with missing data</span>
-          <strong>{formatNumber(columnsWithMissing)}</strong>
-          <small>At least one missing value</small>
-        </article>
-      </section>
-
-      <section className="ih-library-section ih-analysis-profile-section">
-        <div className="ih-library-heading">
-          <div>
-            <h2>Column profile</h2>
-            <p>
-              Data types, completeness, uniqueness, and numeric summaries
-              for each variable.
-            </p>
-          </div>
-          <span className="ih-analysis-dataset-count">
-            {profile.columns.length} columns
-          </span>
         </div>
 
-        {approximateColumns > 0 && (
-          <div className="ih-analysis-method-note">
-            <strong>Statistical method notice</strong>
-            <p>
-              Some column summaries use approximate methods to keep
-              processing bounded for large datasets. The affected columns
-              and methods are identified below.
-            </p>
+        <span className="ih-analysis-format-badge">
+          {dataset.file_type}
+        </span>
+      </header>
+
+      <nav
+        className="ih-analysis-tabs"
+        role="tablist"
+        aria-label="Dataset analysis sections"
+      >
+        {tabs.map((tab) => (
+          <Link
+            key={tab.id}
+            id={`analysis-tab-${tab.id}`}
+            className={`ih-analysis-tab${
+              activeTab === tab.id ? " is-active" : ""
+            }`}
+            href={`/analysis/${encodeURIComponent(datasetId)}?tab=${tab.id}`}
+            scroll={false}
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`analysis-panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+
+      <section
+        id={`analysis-panel-${activeTab}`}
+        className="ih-analysis-tab-panel"
+        role="tabpanel"
+        aria-labelledby={`analysis-tab-${activeTab}`}
+        tabIndex={0}
+      >
+        {activeTab === "overview" && (
+          <div className="ih-analysis-overview">
+            <div className="ih-library-heading">
+              <div>
+                <h2>Dataset overview</h2>
+                <p>
+                  A summary of the dataset currently selected for analysis.
+                </p>
+              </div>
+            </div>
+
+            <div className="ih-analysis-overview-grid">
+              <article className="ih-analysis-overview-card">
+                <span>Total rows</span>
+                <strong>{formatNumber(dataset.row_count)}</strong>
+                <small>Records in this dataset</small>
+              </article>
+
+              <article className="ih-analysis-overview-card">
+                <span>Total columns</span>
+                <strong>{formatNumber(dataset.column_count)}</strong>
+                <small>Variables in this dataset</small>
+              </article>
+
+              <article className="ih-analysis-overview-card">
+                <span>File size</span>
+                <strong>{formatBytes(dataset.file_size)}</strong>
+                <small>Stored dataset size</small>
+              </article>
+
+              <article className="ih-analysis-overview-card">
+                <span>File format</span>
+                <strong>{dataset.file_type}</strong>
+                <small>Uploaded file type</small>
+              </article>
+            </div>
+
+            <section className="ih-analysis-overview-details">
+              <h3>Dataset information</h3>
+
+              <dl>
+                <div>
+                  <dt>File name</dt>
+                  <dd>{dataset.file_name}</dd>
+                </div>
+                <div>
+                  <dt>Created</dt>
+                  <dd>{formatDate(dataset.created_at)}</dd>
+                </div>
+                <div>
+                  <dt>Access</dt>
+                  <dd>{dataset.is_owner ? "Owner" : "Shared with you"}</dd>
+                </div>
+              </dl>
+            </section>
           </div>
         )}
 
-        <div className="ih-analysis-column-list">
-          {profile.columns.map((column, index) => (
-            <details
-              className="ih-analysis-column"
-              key={`${column.name}-${index}`}
-            >
-              <summary>
-                <span className="ih-analysis-column-index">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="ih-analysis-column-name" title={column.name}>
-                  {column.name}
-                </span>
-                <span className="ih-analysis-type-badge">
-                  {formatDataType(column.dataType)}
-                </span>
-                <span className="ih-analysis-missing-summary">
-                  {formatPercentage(column.missingPercentage)} missing
-                </span>
-                <span className="ih-analysis-expand" aria-hidden="true">
-                  {"\u2304"}
-                </span>
-              </summary>
+        {activeTab === "explorer" && (
+          <div className="ih-analysis-placeholder">
+            <span className="ih-eyebrow">INTERACTIVE DATA EXPLORATION</span>
+            <h2>Explore your data</h2>
+            <p>
+              Browse dataset records, inspect individual values, and
+              interact with your data through filtering, sorting, and
+              pagination.
+            </p>
+            <span className="ih-analysis-placeholder-status">
+              Data Explorer is under development
+            </span>
+          </div>
+        )}
 
-              <div className="ih-analysis-column-content">
-                <div className="ih-analysis-column-stats">
-                  <div>
-                    <span>Non-missing</span>
-                    <strong>{formatNumber(column.nonMissingCount)}</strong>
-                  </div>
-                  <div>
-                    <span>Missing</span>
-                    <strong>{formatNumber(column.missingCount)}</strong>
-                  </div>
-                  <div>
-                    <span>Unique values</span>
-                    <strong>{formatNumber(column.uniqueCount)}</strong>
-                    <small>
-                      {formatMethod(column.uniqueCountMethod)}
-                    </small>
-                  </div>
-                  <div>
-                    <span>Missing percentage</span>
-                    <strong>{formatPercentage(column.missingPercentage)}</strong>
-                  </div>
-                </div>
+        {activeTab === "profiling" && (
+          <DatasetProfiling datasetId={datasetId} />
+        )}
 
-                {column.numeric && (
-                  <div className="ih-analysis-numeric-section">
-                    <h3>Numeric statistics</h3>
-                    <div className="ih-analysis-numeric-grid">
-                      <div>
-                        <span>Minimum</span>
-                        <strong>{formatNumber(column.numeric.min)}</strong>
-                      </div>
-                      <div>
-                        <span>Maximum</span>
-                        <strong>{formatNumber(column.numeric.max)}</strong>
-                      </div>
-                      <div>
-                        <span>Mean</span>
-                        <strong>{formatNumber(column.numeric.mean)}</strong>
-                      </div>
-                      <div>
-                        <span>Median</span>
-                        <strong>{formatNumber(column.numeric.median)}</strong>
-                        <small>
-                          {formatMethod(column.numeric.medianMethod)}
-                        </small>
-                      </div>
-                      <div>
-                        <span>Population standard deviation</span>
-                        <strong>
-                          {formatNumber(
-                            column.numeric.populationStandardDeviation
-                          )}
-                        </strong>
-                      </div>
-                      <div>
-                        <span>Numeric observations</span>
-                        <strong>{formatNumber(column.numeric.count)}</strong>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {column.topValues.length > 0 && (
-                  <div className="ih-analysis-values-section">
-                    <div className="ih-analysis-values-heading">
-                      <h3>Most frequent values</h3>
-                      <span>
-                        {formatMethod(column.frequenciesMethod)}
-                      </span>
-                    </div>
-                    <div className="ih-analysis-values-list">
-                      {column.topValues.map((item, valueIndex) => (
-                        <div
-                          className="ih-analysis-value-row"
-                          key={`${String(item.value)}-${valueIndex}`}
-                        >
-                          <span title={formatValue(item.value)}>
-                            {formatValue(item.value)}
-                          </span>
-                          <strong>{formatNumber(item.count)}</strong>
-                          {item.error > 0 && (
-                            <small>
-                              Error bound: {formatNumber(item.error)}
-                            </small>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </details>
-          ))}
-        </div>
+        {activeTab === "quality" && (
+          <div className="ih-analysis-placeholder">
+            <span className="ih-eyebrow">DATA QUALITY INTELLIGENCE</span>
+            <h2>Assess dataset quality</h2>
+            <p>
+              Identify missing values, duplicate records, unusual values,
+              and potential data-quality issues.
+            </p>
+            <span className="ih-analysis-placeholder-status">
+              Data Quality assessment is under development
+            </span>
+          </div>
+        )}
       </section>
-
-      <p className="ih-analysis-profile-footnote">
-        Profile generated from the dataset file. Missing-value counts and
-        numeric summaries are based on the profiling service&apos;s documented
-        rules. Approximation labels are shown where applicable.
-      </p>
-    </div>
+    </main>
   );
 }
