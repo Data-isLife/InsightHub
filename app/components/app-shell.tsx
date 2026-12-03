@@ -33,7 +33,7 @@ const navigation: NavigationItem[] = [
   { label: "Dashboard", href: "/", icon: "\u2302" },
   { label: "My datasets", href: "/datasets", icon: "\u25A4" },
   { label: "Analysis", href: "/analysis", icon: "\u2301" },
-  { label: "Quality", href: "/quality", icon: "\u2713" },
+  { label: "Visualizations", href: "/visualizations", icon: "\u25A5" },
   { label: "Reports", href: "#", icon: "\u25A7", disabled: true },
 ];
 
@@ -47,10 +47,17 @@ function getWorkspaceNavigation(pathname: string): WorkspaceNavigation {
     };
   }
 
-  if (pathname.startsWith("/quality")) {
+  if (pathname.startsWith("/visualizations")) {
+    const hasSelectedDataset = /^\/visualizations\/[^/]+/.test(pathname);
+
     return {
-      label: "Data quality",
-      items: [],
+      label: "Visualizations",
+      items: [
+        { label: "Overview", href: "/visualizations", icon: "\u2302" },
+        ...(hasSelectedDataset
+          ? [{ label: "Chart Studio", href: pathname, icon: "\u25A5" }]
+          : []),
+      ],
     };
   }
 
@@ -87,7 +94,7 @@ export default function AppShell({
   const isDashboard = pathname === "/";
   const isDatasets = pathname.startsWith("/datasets");
   const isAnalysis = pathname.startsWith("/analysis");
-  const isQuality = pathname.startsWith("/quality");
+  const isVisualizations = pathname.startsWith("/visualizations");
 
   const workspace = getWorkspaceNavigation(hoveredWorkspacePath ?? pathname);
 
@@ -104,10 +111,8 @@ export default function AppShell({
 
     if (navigationPinned) return;
 
-    closeTimer.current = setTimeout(() => {
-      setNavigationOpen(false);
-      setHoveredWorkspacePath(null);
-    }, 180);
+    setNavigationOpen(false);
+    setHoveredWorkspacePath(null);
   }, [cancelClose, navigationPinned]);
 
   const openNavigation = useCallback(() => {
@@ -172,8 +177,8 @@ export default function AppShell({
 
   const breadcrumb = isAnalysis
     ? "Analysis"
-    : isQuality
-      ? "Data Quality"
+    : isVisualizations
+      ? "Visualizations"
       : isDatasets
         ? "My Datasets"
         : "Dashboard";
@@ -217,8 +222,8 @@ export default function AppShell({
                       ? isDatasets
                       : item.href === "/analysis"
                         ? isAnalysis
-                        : item.href === "/quality"
-                          ? isQuality
+                        : item.href === "/visualizations"
+                          ? isVisualizations
                           : false;
 
                 if (item.disabled) {
@@ -246,6 +251,7 @@ export default function AppShell({
                       setHoveredWorkspacePath(item.href);
                       openNavigation();
                     }}
+                    onMouseLeave={scheduleClose}
                     onFocus={() => {
                       setHoveredWorkspacePath(item.href);
                       openNavigation();
@@ -307,8 +313,7 @@ export default function AppShell({
             className={`ih-context-panel${navigationOpen || navigationPinned ? " is-visible" : ""}${workspace.items.length === 0 ? " is-empty" : ""}`}
             aria-label={`${workspace.label} navigation`}
             aria-hidden={!navigationOpen && !navigationPinned}
-            onMouseEnter={openNavigation}
-            onMouseLeave={scheduleClose}
+
             onFocusCapture={openNavigation}
             onBlurCapture={(event) => {
               if (
@@ -332,8 +337,8 @@ export default function AppShell({
                       ? isDatasets
                       : item.href === "/analysis"
                         ? isAnalysis
-                        : item.href === "/quality"
-                          ? isQuality
+                        : item.href === "/visualizations"
+                          ? isVisualizations
                           : false;
 
                 return (
