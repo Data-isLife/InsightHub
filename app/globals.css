@@ -3749,3 +3749,320 @@ body,
     gap: 8px;
   }
 }
+
+/* Visualization Studio */
+.ih-visualization-section {
+  margin-top: 28px;
+}
+
+.ih-visualization-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ih-visualization-section-heading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.ih-visualization-section-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ih-visualization-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ih-visualization-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.ih-visualization-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ih-visualization-card-header h4 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.ih-visualization-card-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ih-visualization-method {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  background: var(--surface-secondary);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.ih-visualization-chart {
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+.ih-visualization-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.ih-visualization-card-footer strong {
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.ih-visualization-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .ih-visualization-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ih-visualization-card {
+    padding: 13px;
+  }
+
+  .ih-visualization-card-header {
+    flex-direction: column;
+  }
+
+  .ih-visualization-chart {
+    margin-top: 6px;
+  }
+
+  .ih-visualization-card-footer {
+    flex-direction: column;
+  }
+}
+
+/* Visualization Studio welcome section refinements */
+.ih-visualization-studio .ih-analysis-welcome {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+.ih-visualization-studio .ih-analysis-welcome > div {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ih-visualization-studio .ih-analysis-eyebrow {
+  display: block;
+  margin: 0 0 9px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.ih-visualization-studio .ih-analysis-welcome h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(23px, 2.5vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+
+.ih-visualization-studio .ih-analysis-welcome p {
+  max-width: 650px;
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ih-visualization-studio .ih-analysis-badge {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  background: var(--surface-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+
+/* Visualization Studio back navigation */
+.ih-visualization-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: color 0.18s ease, gap 0.18s ease;
+}
+
+.ih-visualization-back-link:hover {
+  gap: 11px;
+  color: var(--primary);
+}
+
+.ih-visualization-back-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* Visualization dataset search */
+.ih-visualization-search {
+  width: 100%;
+  margin: 24px 0 26px;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.ih-visualization-search-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.ih-visualization-search-heading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.ih-visualization-search-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ih-visualization-search-clear {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-secondary);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.ih-visualization-search-clear:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.ih-visualization-search-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--background);
+  color: var(--muted);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ih-visualization-search-field:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.ih-visualization-search-field svg {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+}
+
+.ih-visualization-search-field input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 13px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+}
+
+.ih-visualization-search-field input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.ih-visualization-search-count {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .ih-visualization-search {
+    padding: 16px;
+  }
+
+  .ih-visualization-search-heading {
+    gap: 10px;
+  }
+}

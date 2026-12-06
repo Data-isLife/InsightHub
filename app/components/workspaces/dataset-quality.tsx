@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -128,7 +128,11 @@ export default function DatasetQuality({
   useEffect(() => {
     const controller = new AbortController();
 
-    void loadQuality(controller.signal);
+    void Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        void loadQuality(controller.signal);
+      }
+    });
 
     return () => controller.abort();
   }, [loadQuality, reloadKey]);
@@ -484,3 +488,4 @@ export default function DatasetQuality({
     </div>
   );
 }
+

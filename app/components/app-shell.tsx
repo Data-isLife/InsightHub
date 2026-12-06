@@ -270,7 +270,21 @@ export default function AppShell({
                       handleNavigationClick();
                     }}
                   >
-                    <span aria-hidden="true">{item.icon}</span>
+                    {item.href === "/visualizations" ? (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                      >
+                        <rect x="3" y="4" width="8" height="3" rx="1" />
+                        <rect x="3" y="10" width="13" height="3" rx="1" />
+                        <rect x="3" y="16" width="18" height="3" rx="1" />
+                      </svg>
+                    ) : (
+                      <span aria-hidden="true">{item.icon}</span>
+                    )}
                     {item.href === "/datasets" &&
                       datasetCount !== null && (
                         <span className="ih-rail-count">{datasetCount}</span>
