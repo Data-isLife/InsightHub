@@ -3777,6 +3777,97 @@ body,
   line-height: 1.6;
 }
 
+.ih-custom-builder-panel {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.ih-custom-builder-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ih-custom-builder .ih-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 34px 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  background-color: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ih-custom-builder .ih-field select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.ih-custom-builder .ih-field select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ih-custom-builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ih-custom-builder-actions .ih-primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ih-custom-builder-hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ih-custom-builder-error {
+  padding: 11px 13px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  color: var(--danger);
+  background: var(--surface-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ih-custom-result {
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .ih-custom-builder-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .ih-custom-builder-actions {
+    align-items: stretch;
+  }
+
+  .ih-custom-builder-actions .ih-primary-button {
+    width: 100%;
+  }
+
+  .ih-custom-builder-panel {
+    padding: 14px;
+  }
+}
 .ih-visualization-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3857,7 +3948,6 @@ body,
     grid-template-columns: 1fr;
   }
 }
-
 @media (max-width: 600px) {
   .ih-visualization-card {
     padding: 13px;
